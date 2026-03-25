@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Socket Test</title>
+</head>
+<body>
+
+<h2>WebSocket Test</h2>
+
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
+<script>
+  const socket = io("http://localhost:3000");
+
+  socket.on("connect", () => {
+    console.log("✅ Connected:", socket.id);
+
+    socket.emit("join-document", "1");
+  });
+
+  // 👇 RECEIVER EVENT (other users)
+  socket.on("document-updated", (data) => {
+    console.log("📩 document-updated:", data);
+  });
+
+  // 👇 SENDER EVENT (your own tab)
+  socket.on("document-saved", (data) => {
+    console.log("💾 document-saved:", data);
+  });
+
+  // 👇 SEND EDIT
+  setTimeout(() => {
+    console.log("✏️ Sending edit...");
+    socket.emit("edit-document", {
+      documentId: "1",
+      content: "Update from this tab 🔥"
+    });
+  }, 3000);
+</script>
+
+</body>
+</html>

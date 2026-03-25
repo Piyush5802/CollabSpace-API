@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  role      userRole
+  password  String
+  createdAt DateTime @default(now())
+
+  memberships WorkspaceMember[]
+  documents   Document[]
+}
+
+model Workspace {
+  id        Int      @id @default(autoincrement())
+  name      String
+  createdAt DateTime @default(now())
+
+  members   WorkspaceMember[]
+  documents Document[]
+}
+
+model WorkspaceMember {
+  id          Int      @id @default(autoincrement())
+  role        Role
+  userId      Int
+  workspaceId Int
+
+  user      User      @relation(fields: [userId], references: [id])
+  workspace Workspace @relation(fields: [workspaceId], references: [id])
+
+  @@unique([userId, workspaceId])
+}
+
+model Document {
+  id          Int      @id @default(autoincrement())
+  title       String
+  content     String?
+  createdAt   DateTime @default(now())
+
+  workspaceId Int
+  createdById Int
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id])
+  createdBy User      @relation(fields: [createdById], references: [id])
+
+  versions DocumentVersion[]
+}
+
+model DocumentVersion {
+  id         Int      @id @default(autoincrement())
+  content    String
+  createdAt  DateTime @default(now())
+
+  documentId Int
+  document   Document @relation(fields: [documentId], references: [id])
+}
+
+enum userRole {
+  ADMIN @map("admin")
+  USER  @map("user")
+}
+enum Role {
+  ADMIN @map("admin")
+  EDITOR @map("editor")
+  VIEWER @map("viewer")
+}
